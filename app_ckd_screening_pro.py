@@ -144,12 +144,16 @@ st.markdown(
 
     .hero-heading {
         font-family: 'Playfair Display', Georgia, serif;
-        font-size: clamp(1.75rem, 3vw, 2.5rem);
+        font-size: clamp(1.65rem, 2.7vw, 2.25rem);
         font-weight: 800;
-        line-height: 1.13;
-        letter-spacing: -0.02em;
-        color: var(--ink-primary);
-        margin: 0 0 0.8rem 0;
+        line-height: 1.16;
+        letter-spacing: -0.015em;
+        color: #161c18 !important;
+        margin: 0 0 0.85rem 0;
+    }
+
+    .hero-box p, .hero-box .hero-desc {
+        color: #2f3a33 !important;
     }
 
     .hero-desc {
@@ -160,12 +164,12 @@ st.markdown(
     }
 
     .hero-visual {
-        background: linear-gradient(155deg, #dce5dd 0%, #c6d3c8 100%);
-        border: 1px solid rgba(47, 69, 56, 0.12);
+        background: linear-gradient(155deg, #9db0a1 0%, #7d9382 100%);
+        border: 1px solid rgba(28, 35, 30, 0.14);
         border-radius: var(--radius-xl);
-        padding: 1.45rem;
+        padding: 1.45rem 1.5rem;
         height: 100%;
-        min-height: 255px;
+        min-height: 285px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -183,10 +187,11 @@ st.markdown(
     }
 
     .visual-caption {
-        background: rgba(253, 252, 249, 0.94);
-        border: 1px solid var(--line-soft);
+        background: #fdfcf9;
+        border: 1px solid rgba(28, 35, 30, 0.12);
         border-radius: var(--radius-md);
-        padding: 1rem 1.15rem;
+        padding: 1.05rem 1.2rem;
+        box-shadow: 0 4px 12px rgba(28, 35, 30, 0.08);
     }
 
     /* 4 Feature Highlights */
