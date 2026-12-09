@@ -422,18 +422,39 @@ st.markdown(
 )
 
 # ---------------------------------------------------------
-# 2. Pemuatan Artefak Model & Evaluasi
+# 2. Helper Path Fleksibel (Root maupun Subfolder Repo)
+# ---------------------------------------------------------
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+def resolve_artifact_path(filename, subdirs=("", "models", "outputs", "data/processed")):
+    candidates = []
+    for sub in subdirs:
+        if sub:
+            candidates.append(os.path.join(BASE_DIR, sub, filename))
+            candidates.append(os.path.join(sub, filename))
+        else:
+            candidates.append(os.path.join(BASE_DIR, filename))
+            candidates.append(filename)
+    for p in candidates:
+        if os.path.exists(p):
+            return p
+    return None
+
+# ---------------------------------------------------------
+# 3. Pemuatan Artefak Model & Evaluasi
 # ---------------------------------------------------------
 @st.cache_resource
-def load_bundle(path="ckd_screening_model_bundle.joblib"):
-    if os.path.exists(path):
-        return joblib.load(path)
+def load_bundle(filename="ckd_screening_model_bundle.joblib"):
+    resolved = resolve_artifact_path(filename, subdirs=("", "models", "artifacts", "outputs"))
+    if resolved is not None:
+        return joblib.load(resolved)
     return None
 
 @st.cache_data
-def load_evaluation(path="ckd_model_evaluation.csv"):
-    if os.path.exists(path):
-        return pd.read_csv(path)
+def load_evaluation(filename="ckd_model_evaluation.csv"):
+    resolved = resolve_artifact_path(filename, subdirs=("", "outputs", "models", "data"))
+    if resolved is not None:
+        return pd.read_csv(resolved)
     return None
 
 bundle = load_bundle()
@@ -505,7 +526,7 @@ if "ckd_initialized" not in st.session_state:
     apply_preset("Profil Rujukan Normal (Dewasa)")
 
 # ---------------------------------------------------------
-# 3. Header, Hero & Highlights
+# 4. Header, Hero & Highlights
 # ---------------------------------------------------------
 st.markdown(
     """
@@ -590,14 +611,15 @@ for col, (ico, ttl, txt) in zip([hi1, hi2, hi3, hi4], highlights):
         )
 
 if bundle is None:
-    st.error(
-        "File `ckd_screening_model_bundle.joblib` belum ditemukan di folder kerja. "
-        "Jalankan terlebih dahulu seluruh sel pada `ckd_risk_screening_pipeline.ipynb` hingga Langkah 7."
+    st.warning(
+        "File `ckd_screening_model_bundle.joblib` belum ditemukan di repositori. "
+        "Pastikan file `ckd_screening_model_bundle.joblib` sudah di-push ke repositori GitHub "
+        "(di folder utama atau `models/`) lalu lakukan Reboot pada Streamlit Community Cloud."
     )
     st.stop()
 
 # ---------------------------------------------------------
-# 4. Bar Kontrol Preset, Model & Threshold
+# 5. Bar Kontrol Preset, Model & Threshold
 # ---------------------------------------------------------
 st.markdown('<div class="control-strip">', unsafe_allow_html=True)
 k_a, k_b, k_c, k_d = st.columns([1.4, 0.72, 1.15, 1.15], gap="medium")
@@ -623,7 +645,7 @@ with k_d:
 st.markdown("</div>", unsafe_allow_html=True)
 
 # ---------------------------------------------------------
-# 5. Tabs Utama
+# 6. Tabs Utama
 # ---------------------------------------------------------
 tab_sim, tab_eval, tab_method = st.tabs([
     "Formulir & Hasil Skrining",
