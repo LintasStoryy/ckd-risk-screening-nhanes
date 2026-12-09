@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 import matplotlib.pyplot as plt
+from sklearn.impute import SimpleImputer
 
 # ---------------------------------------------------------
 # 1. Konfigurasi Halaman & Desain Editorial Terpadu
@@ -422,7 +423,7 @@ st.markdown(
 )
 
 # ---------------------------------------------------------
-# 2. Helper Path Fleksibel (Root maupun Subfolder Repo)
+# 2. Helper Path & Kompatibilitas scikit-learn Antar Versi
 # ---------------------------------------------------------
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -440,6 +441,34 @@ def resolve_artifact_path(filename, subdirs=("", "models", "outputs", "data/proc
             return p
     return None
 
+def patch_sklearn_compat(obj, visited=None):
+    """Menambal atribut internal SimpleImputer (misal _fill_dtype) saat unpickle lintas versi scikit-learn."""
+    if visited is None:
+        visited = set()
+    obj_id = id(obj)
+    if obj_id in visited:
+        return obj
+    visited.add(obj_id)
+
+    if isinstance(obj, SimpleImputer):
+        if not hasattr(obj, "_fill_dtype"):
+            stats = getattr(obj, "statistics_", None)
+            obj._fill_dtype = stats.dtype if hasattr(stats, "dtype") else np.dtype("float64")
+        if not hasattr(obj, "_fit_dtype"):
+            obj._fit_dtype = obj._fill_dtype
+        return obj
+
+    if isinstance(obj, dict):
+        for v in obj.values():
+            patch_sklearn_compat(v, visited)
+    elif isinstance(obj, (list, tuple)):
+        for v in obj:
+            patch_sklearn_compat(v, visited)
+    elif hasattr(obj, "__dict__"):
+        for v in vars(obj).values():
+            patch_sklearn_compat(v, visited)
+    return obj
+
 # ---------------------------------------------------------
 # 3. Pemuatan Artefak Model & Evaluasi
 # ---------------------------------------------------------
@@ -447,7 +476,8 @@ def resolve_artifact_path(filename, subdirs=("", "models", "outputs", "data/proc
 def load_bundle(filename="ckd_screening_model_bundle.joblib"):
     resolved = resolve_artifact_path(filename, subdirs=("", "models", "artifacts", "outputs"))
     if resolved is not None:
-        return joblib.load(resolved)
+        loaded = joblib.load(resolved)
+        return patch_sklearn_compat(loaded)
     return None
 
 @st.cache_data
